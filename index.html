@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ngsignal: small Signal-based libraries for Angular</title>
+  <meta name="description" content="@ngsignal publishes small Angular libraries built on Signals. First one: @ngsignal/mutation, the write side of resource() and httpResource().">
+  <link rel="canonical" href="https://ngsignal.github.io/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#140f27">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="@ngsignal">
+  <meta property="og:title" content="@ngsignal: small Signal-based libraries for Angular">
+  <meta property="og:description" content="Small Angular libraries built on Signals. First one: @ngsignal/mutation, the write side of resource() and httpResource().">
+  <meta property="og:url" content="https://ngsignal.github.io/">
+
+  <style>
+    :root {
+      --ink: #140f27;
+      --ink-raised: #1d1736;
+      --line: #342b55;
+      --text: #f4f0ff;
+      --muted: #c3b8e3;
+      --subtle: #9a8fbf;
+      --brand: linear-gradient(100deg, #ff2d68 0%, #ab2599 52%, #4823dd 100%);
+      /* The API chips of the social preview */
+      --api-mutation: #ff4f80;
+      --api-rx: #d063ea;
+      --api-http: #4fd3ea;
+      --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { color-scheme: dark; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(60rem 40rem at -10% -20%, rgba(255, 45, 104, 0.16), transparent 60%),
+        radial-gradient(50rem 40rem at 110% 120%, rgba(72, 35, 221, 0.22), transparent 60%),
+        var(--ink);
+    }
+
+    /* The logo's gradient as a thin bar on top, as on the demo */
+    body::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: var(--brand);
+    }
+
+    a { color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--api-http);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    code { font-family: var(--mono); font-size: 0.9em; }
+
+    .page {
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: clamp(3rem, 10vh, 6.5rem) 1.25rem 3rem;
+    }
+
+    /* Opening: the org's name set large and heavy, as "mutation" is on the social preview */
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(3.25rem, 13vw, 5.5rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+    }
+
+    .intro h1 span { color: var(--muted); font-weight: 700; }
+
+    .intro p {
+      max-width: 34rem;
+      margin: 1.5rem 0 0;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .libraries { margin-top: clamp(3rem, 9vh, 5rem); }
+
+    .libraries h2 {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+
+    .library {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.25rem 1.5rem;
+      padding: 1.5rem;
+      background: var(--ink-raised);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .library > img { width: 4.5rem; height: 4.5rem; }
+
+    .library h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .library h3 span { color: var(--muted); font-weight: 600; }
+
+    .library p { margin: 0.5rem 0 0; color: var(--muted); }
+
+    .details { grid-column: 1 / -1; display: grid; gap: 1.25rem; }
+
+    .apis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .apis li {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      padding: 0.2rem 0.75rem;
+      border: 1.5px solid var(--api);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--api) 12%, transparent);
+    }
+
+    .install {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      background: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      user-select: all;
+    }
+
+    .install::before { content: '$ '; color: var(--subtle); user-select: none; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .links a.primary { background: var(--text); border-color: var(--text); color: var(--ink); }
+
+    @media (hover: hover) {
+      .links a:hover { border-color: var(--muted); }
+      .links a.primary:hover { background: #ffffff; }
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.95rem;
+      color: var(--subtle);
+    }
+
+    @media (max-width: 30rem) {
+      .library { padding: 1.25rem; }
+      .library > img { width: 3.25rem; height: 3.25rem; }
+      .library h3 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <h1><span>@</span>ngsignal</h1>
+      <p>Small Angular libraries built on Signals.</p>
+    </header>
+
+    <section class="libraries" aria-labelledby="libraries-heading">
+      <h2 id="libraries-heading">Libraries</h2>
+
+      <article class="library">
+        <img src="logo.svg" alt="" width="72" height="72">
+        <div>
+          <h3><span>@ngsignal/</span>mutation</h3>
+          <p>
+            The write side of <code>resource()</code> and <code>httpResource()</code>: POST, PUT,
+            PATCH and DELETE with their state as signals, concurrency modes and cancellation.
+          </p>
+        </div>
+        <div class="details">
+          <ul class="apis" aria-label="APIs">
+            <li style="--api: var(--api-mutation)">mutation()</li>
+            <li style="--api: var(--api-rx)">rxMutation()</li>
+            <li style="--api: var(--api-http)">httpMutation()</li>
+          </ul>
+          <p class="install">npm install @ngsignal/mutation</p>
+          <nav class="links" aria-label="@ngsignal/mutation">
+            <a class="primary" href="/mutation/">Interactive demo</a>
+            <a href="https://github.com/ngsignal/mutation">GitHub</a>
+            <a href="https://www.npmjs.com/package/@ngsignal/mutation">npm</a>
+          </nav>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <a href="https://github.com/ngsignal">github.com/ngsignal</a>
+    </footer>
+  </main>
+</body>
+</html>

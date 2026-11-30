@@ -164,20 +164,61 @@
       background: color-mix(in srgb, var(--api) 12%, transparent);
     }
 
+    /* The command scrolls on its own when it is too long: the copy button stays beside it, never over it */
     .install {
-      margin: 0;
-      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.4rem 0.35rem 1rem;
       background: var(--ink);
       border: 1px solid var(--line);
       border-radius: 8px;
-      font-family: var(--mono);
+    }
+
+    .install code {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0.4rem 0;
       font-size: 0.95rem;
       overflow-x: auto;
       white-space: nowrap;
       user-select: all;
     }
 
-    .install::before { content: '$ '; color: var(--subtle); user-select: none; }
+    .install code::before { content: '$ '; color: var(--subtle); user-select: none; }
+
+    .copy {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--ink-raised);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .copy svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .copy .done { display: none; }
+    .copy.copied { color: var(--api-http); }
+    .copy.copied .done { display: block; }
+    .copy.copied .idle { display: none; }
+
+    @media (hover: hover) {
+      .copy:hover { color: var(--text); border-color: var(--muted); }
+    }
 
     .links { display: flex; gap: clamp(0.5rem, 2vw, 0.75rem); }
 
@@ -291,7 +332,14 @@
           <li style="--api: var(--api-rx)">rxMutation</li>
           <li style="--api: var(--api-http)">httpMutation</li>
         </ul>
-        <p class="install">npm install @ngsignal/mutation</p>
+        <div class="install">
+          <code>npm install @ngsignal/mutation</code>
+          <button type="button" class="copy" aria-label="Copy the install command" data-copy="npm install @ngsignal/mutation">
+            <svg class="idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <span class="visually-hidden" role="status"></span>
+        </div>
         <nav class="links" aria-label="@ngsignal/mutation">
           <a class="primary" href="/mutation/">Demo</a>
           <a href="https://github.com/ngsignal/mutation" target="_blank" rel="noopener">
@@ -320,5 +368,25 @@
       </a>
     </footer>
   </main>
+
+  <script>
+    // Copies a command; without clipboard access (insecure context, permission refused) it stays selectable.
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      const status = button.nextElementSibling;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+        } catch {
+          return;
+        }
+        button.classList.add('copied');
+        status.textContent = 'Copied';
+        setTimeout(() => {
+          button.classList.remove('copied');
+          status.textContent = '';
+        }, 2000);
+      });
+    }
+  </script>
 </body>
 </html>

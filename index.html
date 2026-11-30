@@ -122,34 +122,33 @@
 
     .library {
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 1.25rem 1.5rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
       padding: 1.5rem;
       background: var(--ink-raised);
       border: 1px solid var(--line);
       border-radius: 14px;
     }
 
-    .library > img { width: 4.5rem; height: 4.5rem; }
+    /* The logo and the name, set heavy as on the library's social preview */
+    .library-head { display: flex; align-items: center; gap: 1rem; }
+
+    .library-head img { width: 4rem; height: 4rem; flex: 0 0 auto; }
 
     .library h3 {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.2;
+      font-size: clamp(2.25rem, 8vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1;
     }
 
-    .library h3 span { color: var(--muted); font-weight: 600; }
+    .library-description { margin: 0; font-size: 1.1rem; color: var(--muted); }
 
-    .library p { margin: 0.5rem 0 0; color: var(--muted); }
-
-    .details { grid-column: 1 / -1; display: grid; gap: 1.25rem; }
-
+    /* One line at every width: the chips and the links shrink on a phone rather than wrap */
     .apis {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: clamp(0.35rem, 1.5vw, 0.6rem);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -157,35 +156,79 @@
 
     .apis li {
       font-family: var(--mono);
-      font-size: 0.9rem;
-      padding: 0.2rem 0.75rem;
+      font-size: clamp(0.7rem, 3.2vw, 0.9rem);
+      white-space: nowrap;
+      padding: 0.2rem clamp(0.4rem, 2.2vw, 0.75rem);
       border: 1.5px solid var(--api);
       border-radius: 999px;
       background: color-mix(in srgb, var(--api) 12%, transparent);
     }
 
+    /* The command scrolls on its own when it is too long: the copy button stays beside it, never over it */
     .install {
-      margin: 0;
-      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.4rem 0.35rem 1rem;
       background: var(--ink);
       border: 1px solid var(--line);
       border-radius: 8px;
-      font-family: var(--mono);
+    }
+
+    .install code {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0.4rem 0;
       font-size: 0.95rem;
       overflow-x: auto;
       white-space: nowrap;
       user-select: all;
     }
 
-    .install::before { content: '$ '; color: var(--subtle); user-select: none; }
+    .install code::before { content: '$ '; color: var(--subtle); user-select: none; }
 
-    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .copy {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--ink-raised);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .copy svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .copy .done { display: none; }
+    .copy.copied { color: var(--api-http); }
+    .copy.copied .done { display: block; }
+    .copy.copied .idle { display: none; }
+
+    @media (hover: hover) {
+      .copy:hover { color: var(--text); border-color: var(--muted); }
+    }
+
+    .links { display: flex; gap: clamp(0.5rem, 2vw, 0.75rem); }
 
     .links a {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       min-height: 2.75rem;
-      padding: 0.5rem 1.1rem;
+      padding: 0.5rem clamp(0.6rem, 3vw, 1.1rem);
+      white-space: nowrap;
       border: 1px solid var(--line);
       border-radius: 8px;
       font-weight: 600;
@@ -200,7 +243,7 @@
       fill: currentColor;
     }
 
-    .links a { gap: 0.5rem; }
+    .links a { gap: 0.4rem; }
 
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; }
 
@@ -248,8 +291,20 @@
 
     @media (max-width: 30rem) {
       .library { padding: 1.25rem; }
-      .library > img { width: 3.25rem; height: 3.25rem; }
-      .library h3 { font-size: 1.3rem; }
+    }
+
+    /* The narrowest phones (320 px): a little less padding keeps the chips and links on one line */
+    @media (max-width: 22.5rem) {
+      .page { padding-inline: 1rem; }
+      .library { padding: 1rem; }
+      .apis { gap: 0.25rem; }
+      .apis li { padding-inline: 0.35rem; }
+      .links { gap: 0.4rem; }
+      .links a { padding-inline: 0.55rem; font-size: 0.9rem; gap: 0.3rem; }
+    }
+
+    @media (max-width: 30rem) {
+      .library-head img { width: 3.25rem; height: 3.25rem; }
     }
   </style>
 </head>
@@ -263,34 +318,39 @@
     <section class="libraries" aria-labelledby="libraries-heading">
       <h2 id="libraries-heading">Libraries</h2>
 
-      <article class="library">
-        <img src="logo.svg" alt="" width="72" height="72">
-        <div>
-          <h3><span>@ngsignal/</span>mutation</h3>
-          <p>
-            The write side of <code>resource()</code> and <code>httpResource()</code>: POST, PUT,
-            PATCH and DELETE with their state as signals, concurrency modes and cancellation.
-          </p>
+      <article class="library" aria-labelledby="mutation-name">
+        <div class="library-head">
+          <img src="logo.svg" alt="" width="64" height="64">
+          <h3 id="mutation-name">mutation</h3>
         </div>
-        <div class="details">
-          <ul class="apis" aria-label="APIs">
-            <li style="--api: var(--api-mutation)">mutation()</li>
-            <li style="--api: var(--api-rx)">rxMutation()</li>
-            <li style="--api: var(--api-http)">httpMutation()</li>
-          </ul>
-          <p class="install">npm install @ngsignal/mutation</p>
-          <nav class="links" aria-label="@ngsignal/mutation">
-            <a class="primary" href="/mutation/">Interactive demo</a>
-            <a href="https://github.com/ngsignal/mutation" target="_blank" rel="noopener">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
-              GitHub<span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-            <a href="https://www.npmjs.com/package/@ngsignal/mutation" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-              npm<span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          </nav>
+        <p class="library-description">
+          The write side of <code>resource()</code> and <code>httpResource()</code>: POST, PUT,
+          PATCH and DELETE with their state as signals, concurrency modes and cancellation.
+        </p>
+        <ul class="apis" aria-label="APIs">
+          <li style="--api: var(--api-mutation)">mutation</li>
+          <li style="--api: var(--api-rx)">rxMutation</li>
+          <li style="--api: var(--api-http)">httpMutation</li>
+        </ul>
+        <div class="install">
+          <code>npm install @ngsignal/mutation</code>
+          <button type="button" class="copy" aria-label="Copy the install command" data-copy="npm install @ngsignal/mutation">
+            <svg class="idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <span class="visually-hidden" role="status"></span>
         </div>
+        <nav class="links" aria-label="@ngsignal/mutation">
+          <a class="primary" href="/mutation/">Demo</a>
+          <a href="https://github.com/ngsignal/mutation" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+            GitHub<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <a href="https://www.npmjs.com/package/@ngsignal/mutation" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
+            npm<span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </nav>
       </article>
     </section>
 
@@ -308,5 +368,25 @@
       </a>
     </footer>
   </main>
+
+  <script>
+    // Copies a command; without clipboard access (insecure context, permission refused) it stays selectable.
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      const status = button.nextElementSibling;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+        } catch {
+          return;
+        }
+        button.classList.add('copied');
+        status.textContent = 'Copied';
+        setTimeout(() => {
+          button.classList.remove('copied');
+          status.textContent = '';
+        }, 2000);
+      });
+    }
+  </script>
 </body>
 </html>
